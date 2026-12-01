@@ -1742,7 +1742,7 @@ The goal is better project structure and readability, fewer potential bugs and p
 I have collected further references on code and module governance below.
 
 #### 6. References
-- [Alibaba's Practices for Addressing iOS Architecture Erosion](https://mp.weixin.qq.com/s?src=11&timestamp=1632391599&ver=3332&signature=uoIJ3JqpEQVXGbW2RyMqXhhEh38iNliR5xaI00SMIBvJ9BLYztJZeTS14Mllm6YfLsz1UeIEWBpY8zrmUYTig3mmHIMwZQ2*4*2wNXaNU6*-1BEXtQ8*szjyrkW8DTLM&new=1)
+- Alibaba's Practices for Addressing iOS Architecture Erosion (WeChat article)
 - *码出高效* (a Chinese book on efficient Java development).
 - *Refactoring*.
 - [How to Write Elegant Code](https://mp.weixin.qq.com/s/-Ygqxr31uxYSZLTFRCICOA)

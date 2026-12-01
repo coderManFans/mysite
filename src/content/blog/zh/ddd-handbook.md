@@ -1756,7 +1756,7 @@ eric的书上大多描述了跟随者模式在团队间和上下游合作的一�
 主要想表达的意思是代码治理可以帮助我们优化代码工程，提高代码的可读性，降低潜在bug和性能问题。同时可以更好的提升代码的扩展性。代码治理如果做好了，那么在研发效能上也依然有体现。
 
 #### 六、参考资料
-- 《Alibaba iOS 工程架构腐化治理实践》：[文章链接](https://mp.weixin.qq.com/s?src=11&timestamp=1632391599&ver=3332&signature=uoIJ3JqpEQVXGbW2RyMqXhhEh38iNliR5xaI00SMIBvJ9BLYztJZeTS14Mllm6YfLsz1UeIEWBpY8zrmUYTig3mmHIMwZQ2*4*2wNXaNU6*-1BEXtQ8*szjyrkW8DTLM&new=1)
+- 《Alibaba iOS 工程架构腐化治理实践》（微信公众号文章）
 - 《码出高效》
 - 《重构》
 - 《如何写出优雅的代码》：[文章链接](https://mp.weixin.qq.com/s/-Ygqxr31uxYSZLTFRCICOA)
