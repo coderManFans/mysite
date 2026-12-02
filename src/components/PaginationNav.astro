@@ -1,0 +1,71 @@
+---
+import { getPageTokens } from '../lib/blogPagination';
+import { defaultBlogLang, type BlogLanguage } from '../lib/blogI18n';
+
+interface Props {
+  currentPage: number;
+  lastPage: number;
+  /** Builds the href for a given page number. */
+  hrefFor: (page: number) => string;
+  lang?: BlogLanguage;
+}
+
+const { currentPage, lastPage, hrefFor, lang = defaultBlogLang } = Astro.props;
+
+const isEnglish = lang === 'en';
+const tokens = getPageTokens(currentPage, lastPage);
+const hasPrev = currentPage > 1;
+const hasNext = currentPage < lastPage;
+const prevLabel = isEnglish ? 'Prev' : '上一页';
+const nextLabel = isEnglish ? 'Next' : '下一页';
+---
+{
+  lastPage > 1 && (
+    <nav class="pagination" aria-label={isEnglish ? 'Pagination' : '分页导航'}>
+      {hasPrev ? (
+        <a class="pagination-step" href={hrefFor(currentPage - 1)} rel="prev">
+          <span aria-hidden="true">←</span>
+          {prevLabel}
+        </a>
+      ) : (
+        <span class="pagination-step is-disabled" aria-disabled="true">
+          <span aria-hidden="true">←</span>
+          {prevLabel}
+        </span>
+      )}
+
+      <ol class="pagination-pages">
+        {tokens.map((token) =>
+          token === 'gap' ? (
+            <li class="pagination-gap" aria-hidden="true">
+              …
+            </li>
+          ) : (
+            <li>
+              <a
+                class:list={['pagination-page', { active: token === currentPage }]}
+                href={hrefFor(token)}
+                aria-current={token === currentPage ? 'page' : undefined}
+                aria-label={isEnglish ? `Page ${token}` : `第 ${token} 页`}
+              >
+                {token}
+              </a>
+            </li>
+          )
+        )}
+      </ol>
+
+      {hasNext ? (
+        <a class="pagination-step" href={hrefFor(currentPage + 1)} rel="next">
+          {nextLabel}
+          <span aria-hidden="true">→</span>
+        </a>
+      ) : (
+        <span class="pagination-step is-disabled" aria-disabled="true">
+          {nextLabel}
+          <span aria-hidden="true">→</span>
+        </span>
+      )}
+    </nav>
+  )
+}

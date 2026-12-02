@@ -1,0 +1,45 @@
+---
+import type { BlogPost } from '../lib/blogList';
+import { getBlogCategoryLabel } from '../lib/blogCategories';
+import { getBlogPostPath, getDateLocale, defaultBlogLang, type BlogLanguage } from '../lib/blogI18n';
+
+interface Props {
+  posts: BlogPost[];
+  lang?: BlogLanguage;
+  ariaLabel?: string;
+  emptyMessage?: string;
+}
+
+const {
+  posts,
+  lang = defaultBlogLang,
+  ariaLabel,
+  emptyMessage
+} = Astro.props;
+
+const isEnglish = lang === 'en';
+const dateLocale = getDateLocale(lang);
+const formatDate = (date: Date) =>
+  new Intl.DateTimeFormat(dateLocale, { dateStyle: 'medium' }).format(date);
+---
+{
+  posts.length === 0 ? (
+    <p class="empty-state">
+      {emptyMessage ?? (isEnglish ? 'No posts yet. Check back soon.' : '当前分类还没有文章，后续会继续补充。')}
+    </p>
+  ) : (
+    <section class="post-list" aria-label={ariaLabel ?? (isEnglish ? 'Blog post list' : '博客文章列表')}>
+      {posts.map((post) => (
+        <article class="post-card">
+          <div class="post-meta">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            <span>{getBlogCategoryLabel(post.data.category, lang)}</span>
+            {post.data.tags.length > 0 && <span>{post.data.tags.join(' / ')}</span>}
+          </div>
+          <h2><a href={getBlogPostPath(post.id, post.data.lang)}>{post.data.title}</a></h2>
+          {post.data.description && <p>{post.data.description}</p>}
+        </article>
+      ))}
+    </section>
+  )
+}

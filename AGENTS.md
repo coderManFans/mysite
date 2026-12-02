@@ -15,8 +15,16 @@ Current stack:
 Important paths:
 
 - `src/pages/index.astro` - homepage.
-- `src/pages/blog/index.astro` - blog listing page.
+- `src/pages/blog/index.astro` - blog listing page (page 1).
+- `src/pages/blog/page/[page].astro` - blog listing pages 2..N.
+- `src/pages/blog/category/[category].astro` - category listing page (page 1).
+- `src/pages/blog/category/[category]/page/[page].astro` - category pages 2..N.
 - `src/pages/blog/[...slug].astro` - blog post detail route.
+- `src/components/BlogPostList.astro` - shared post list markup.
+- `src/components/BlogCategoryFilter.astro` - shared category chips with counts.
+- `src/components/PaginationNav.astro` - shared pager (prev/next + page numbers).
+- `src/lib/blogList.ts` - shared post queries and category counts.
+- `src/lib/blogPagination.ts` - `BLOG_PAGE_SIZE`, URL helpers, slicing, page tokens.
 - `src/content/blog/` - Markdown blog posts.
 - `src/content.config.ts` - blog content schema and loader.
 - `src/layouts/BaseLayout.astro` - shared page shell.
@@ -141,6 +149,17 @@ npm run translate:blog -- --slug kvplat-platform-intro
 The translator reads `src/content/blog/zh/` and writes `src/content/blog/en/`. Existing English files are skipped unless `--force` is passed. Always manually review AI-generated translations and run `npm run build` before publishing. Detailed workflow: `docs/blog-translation.md`.
 
 The importer copies the Markdown into `src/content/blog/<lang>/`, downloads remote images into `public/images/blog/<slug>/`, rewrites image links to local paths, removes Yuque OCR HTML comments, and adds Astro frontmatter.
+
+## Blog Pagination
+
+Listing pages are paginated at build time with plain static routes, not client-side JavaScript.
+
+- Page size: `BLOG_PAGE_SIZE` in `src/lib/blogPagination.ts` (currently 10).
+- Page 1 keeps the short URL (`/blog/`, `/blog/category/<slug>/`); later pages live under `/page/N/`.
+- The `/page/N/` segment is a literal path segment on purpose. `src/pages/blog/[...slug].astro` is a catch-all detail route, so a bare `/blog/2/` would collide with it.
+- `getStaticPaths()` is compiled into its own chunk, so it must not reference module-level variables. Use imported values such as `defaultBlogLang` or a literal instead.
+- Every listing page renders `<BlogCategoryFilter>`, `<BlogPostList>`, and `<PaginationNav>`; category counts always cover all posts, not just the current page.
+- Paginated pages self-canonicalize and cross-link `hreflang` to the matching page in the other language.
 
 ## Markdown Images
 

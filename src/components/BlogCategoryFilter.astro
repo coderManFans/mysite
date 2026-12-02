@@ -1,0 +1,47 @@
+---
+import {
+  blogCategories,
+  getBlogCategoryDescription,
+  getBlogCategoryLabel
+} from '../lib/blogCategories';
+import { getBlogListPath } from '../lib/blogPagination';
+import { defaultBlogLang, type BlogLanguage } from '../lib/blogI18n';
+
+interface Props {
+  lang?: BlogLanguage;
+  /** `'all'` or a category slug. */
+  activeCategory?: string;
+  totalCount: number;
+  categoryCounts: Map<string, number>;
+}
+
+const {
+  lang = defaultBlogLang,
+  activeCategory = 'all',
+  totalCount,
+  categoryCounts
+} = Astro.props;
+
+const isEnglish = lang === 'en';
+const allPath = getBlogListPath(lang, 1);
+---
+<section class="category-filter" aria-label={isEnglish ? 'Blog category filter' : '博客分类筛选'}>
+  <a class:list={['category-chip', { active: activeCategory === 'all' }]} href={allPath}>
+    {isEnglish ? 'All' : '全部'}
+    <span>{totalCount}</span>
+  </a>
+  {blogCategories.map((category) => {
+    const count = categoryCounts.get(category.slug) ?? 0;
+    const label = getBlogCategoryLabel(category.slug, lang);
+    return (
+      <a
+        class:list={['category-chip', { active: activeCategory === category.slug }]}
+        href={`${allPath}category/${category.slug}/`}
+        title={getBlogCategoryDescription(category.slug, lang)}
+      >
+        {label}
+        <span>{count}</span>
+      </a>
+    );
+  })}
+</section>

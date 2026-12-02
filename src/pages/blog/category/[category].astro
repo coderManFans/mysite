@@ -1,11 +1,18 @@
 ---
-import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogCategoryFilter from '../../../components/BlogCategoryFilter.astro';
+import BlogPostList from '../../../components/BlogPostList.astro';
+import PaginationNav from '../../../components/PaginationNav.astro';
+import { blogCategories } from '../../../lib/blogCategories';
+import { filterByCategory, getCategoryCounts, getPublishedPosts } from '../../../lib/blogList';
 import {
-  blogCategories,
-  getBlogCategoryLabel
-} from '../../../lib/blogCategories';
-import { defaultBlogLang, getBlogPostPath } from '../../../lib/blogI18n';
+  BLOG_PAGE_SIZE,
+  getBlogCategoryPath,
+  paginateItems
+} from '../../../lib/blogPagination';
+import { defaultBlogLang } from '../../../lib/blogI18n';
+
+const lang = defaultBlogLang;
 
 export function getStaticPaths() {
   return blogCategories.map((category) => ({
@@ -15,19 +22,12 @@ export function getStaticPaths() {
 }
 
 const { category } = Astro.props;
-const posts = (await getCollection('blog', ({ data }) =>
-  !data.draft && data.lang === defaultBlogLang && data.category === category.slug
-)).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const allPosts = await getPublishedPosts(lang);
+const categoryCounts = getCategoryCounts(allPosts);
+const categoryPosts = filterByCategory(allPosts, category.slug);
+const { items: posts, currentPage, lastPage } = paginateItems(categoryPosts, 1, BLOG_PAGE_SIZE);
 
-const formatDate = (date: Date) =>
-  new Intl.DateTimeFormat('zh-CN', { dateStyle: 'medium' }).format(date);
-
-
-const allPosts = (await getCollection('blog', ({ data }) => !data.draft && data.lang === defaultBlogLang));
-const categoryCounts = new Map<string, number>();
-for (const post of allPosts) {
-  categoryCounts.set(post.data.category, (categoryCounts.get(post.data.category) ?? 0) + 1);
-}
+const hrefFor = (page: number) => getBlogCategoryPath(category.slug, lang, page);
 ---
 <BaseLayout title={`${category.label} | Blog`} description={category.description} alternateUrl={`/en/blog/category/${category.slug}/`}>
   <section class="page-heading">
@@ -36,31 +36,9 @@ for (const post of allPosts) {
     <p>{category.description}</p>
   </section>
 
-  <section class="category-filter" aria-label="博客分类筛选">
-    <a class="category-chip" href="/blog/">全部 <span>{allPosts.length}</span></a>
-    {blogCategories.map((item) => (
-      <a
-        class:list={["category-chip", { active: item.slug === category.slug }]}
-        href={`/blog/category/${item.slug}/`}
-        title={item.description}
-      >
-        {item.label}
-        <span>{categoryCounts.get(item.slug) ?? 0}</span>
-      </a>
-    ))}
-  </section>
+  <BlogCategoryFilter lang={lang} activeCategory={category.slug} totalCount={allPosts.length} categoryCounts={categoryCounts} />
 
-  <section class="post-list" aria-label={`${category.label}文章列表`}>
-    {posts.map((post) => (
-      <article class="post-card">
-        <div class="post-meta">
-          <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
-          <span>{getBlogCategoryLabel(post.data.category)}</span>
-          {post.data.tags.length > 0 && <span>{post.data.tags.join(' / ')}</span>}
-        </div>
-        <h2><a href={getBlogPostPath(post.id, post.data.lang)}>{post.data.title}</a></h2>
-        {post.data.description && <p>{post.data.description}</p>}
-      </article>
-    ))}
-  </section>
+  <BlogPostList posts={posts} lang={lang} ariaLabel={`${category.label}文章列表`} />
+
+  <PaginationNav currentPage={currentPage} lastPage={lastPage} hrefFor={hrefFor} lang={lang} />
 </BaseLayout>

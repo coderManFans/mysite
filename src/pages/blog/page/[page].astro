@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import BlogCategoryFilter from '../../../components/BlogCategoryFilter.astro';
+import BlogPostList from '../../../components/BlogPostList.astro';
+import PaginationNav from '../../../components/PaginationNav.astro';
+import { getCategoryCounts, getPublishedPosts } from '../../../lib/blogList';
+import {
+  BLOG_PAGE_SIZE,
+  getBlogListPath,
+  getPaginationStaticPaths,
+  paginateItems,
+  parsePageParam
+} from '../../../lib/blogPagination';
+import { defaultBlogLang } from '../../../lib/blogI18n';
+
+const lang = defaultBlogLang;
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts(defaultBlogLang);
+  return getPaginationStaticPaths(allPosts.length, BLOG_PAGE_SIZE);
+}
+
+const allPosts = await getPublishedPosts(lang);
+const categoryCounts = getCategoryCounts(allPosts);
+const requestedPage = parsePageParam(Astro.params.page);
+const { items: posts, currentPage, lastPage } = paginateItems(allPosts, requestedPage, BLOG_PAGE_SIZE);
+
+const hrefFor = (page: number) => getBlogListPath(lang, page);
+---
+<BaseLayout
+  title={`Blog · 第 ${currentPage} 页`}
+  description={`CODERMAN 的技术博客和开发笔记，第 ${currentPage} 页。`}
+  alternateUrl={`/en/blog/page/${currentPage}/`}
+>
+  <section class="page-heading">
+    <p class="eyebrow">Blog</p>
+    <h1>技术博客</h1>
+    <p>记录软件开发、AI 工具链和个人项目实践。</p>
+  </section>
+
+  <BlogCategoryFilter lang={lang} activeCategory="all" totalCount={allPosts.length} categoryCounts={categoryCounts} />
+
+  <BlogPostList posts={posts} lang={lang} />
+
+  <PaginationNav currentPage={currentPage} lastPage={lastPage} hrefFor={hrefFor} lang={lang} />
+</BaseLayout>

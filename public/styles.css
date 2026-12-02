@@ -263,7 +263,89 @@ h2 {
 .post-list {
   display: grid;
   gap: 18px;
+  padding-bottom: 0;
+}
+
+.post-list:last-child {
   padding-bottom: 72px;
+}
+
+.pagination {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 16px;
+  margin: 36px 0 72px;
+  padding-top: 28px;
+  border-top: 1px solid var(--border);
+}
+
+.pagination-pages {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pagination-step,
+.pagination-page {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
+  color: var(--muted);
+  font-size: 0.9rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.pagination-page {
+  justify-content: center;
+  min-width: 2.4em;
+  padding: 7px 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination-step:hover,
+.pagination-page:hover {
+  border-color: var(--accent);
+  color: var(--accent-strong);
+}
+
+.pagination-page.active {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.pagination-step.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.pagination-step.is-disabled:hover {
+  border-color: var(--border);
+  color: var(--muted);
+}
+
+.pagination-gap {
+  padding: 0 2px;
+  color: var(--muted);
+  letter-spacing: 0.08em;
+}
+
+@media (max-width: 520px) {
+  .pagination-step span[aria-hidden='true'] {
+    display: none;
+  }
 }
 
 .post-card {

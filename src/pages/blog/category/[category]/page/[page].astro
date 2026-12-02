@@ -1,0 +1,56 @@
+---
+import BaseLayout from '../../../../../layouts/BaseLayout.astro';
+import BlogCategoryFilter from '../../../../../components/BlogCategoryFilter.astro';
+import BlogPostList from '../../../../../components/BlogPostList.astro';
+import PaginationNav from '../../../../../components/PaginationNav.astro';
+import { blogCategories } from '../../../../../lib/blogCategories';
+import { filterByCategory, getCategoryCounts, getPublishedPosts } from '../../../../../lib/blogList';
+import {
+  BLOG_PAGE_SIZE,
+  getBlogCategoryPath,
+  getPageCount,
+  paginateItems,
+  parsePageParam
+} from '../../../../../lib/blogPagination';
+import { defaultBlogLang } from '../../../../../lib/blogI18n';
+
+const lang = defaultBlogLang;
+
+export async function getStaticPaths() {
+  const allPosts = await getPublishedPosts(defaultBlogLang);
+  return blogCategories.flatMap((category) => {
+    const total = filterByCategory(allPosts, category.slug).length;
+    const lastPage = getPageCount(total, BLOG_PAGE_SIZE);
+    return Array.from({ length: lastPage - 1 }, (_, index) => ({
+      params: { category: category.slug, page: String(index + 2) },
+      props: { category }
+    }));
+  });
+}
+
+const { category } = Astro.props;
+const allPosts = await getPublishedPosts(lang);
+const categoryCounts = getCategoryCounts(allPosts);
+const categoryPosts = filterByCategory(allPosts, category.slug);
+const requestedPage = parsePageParam(Astro.params.page);
+const { items: posts, currentPage, lastPage } = paginateItems(categoryPosts, requestedPage, BLOG_PAGE_SIZE);
+
+const hrefFor = (page: number) => getBlogCategoryPath(category.slug, lang, page);
+---
+<BaseLayout
+  title={`${category.label} · 第 ${currentPage} 页 | Blog`}
+  description={`${category.description}（第 ${currentPage} 页）`}
+  alternateUrl={`/en/blog/category/${category.slug}/page/${currentPage}/`}
+>
+  <section class="page-heading">
+    <p class="eyebrow">Blog / Category</p>
+    <h1>{category.label}</h1>
+    <p>{category.description}</p>
+  </section>
+
+  <BlogCategoryFilter lang={lang} activeCategory={category.slug} totalCount={allPosts.length} categoryCounts={categoryCounts} />
+
+  <BlogPostList posts={posts} lang={lang} ariaLabel={`${category.label}文章列表`} />
+
+  <PaginationNav currentPage={currentPage} lastPage={lastPage} hrefFor={hrefFor} lang={lang} />
+</BaseLayout>
