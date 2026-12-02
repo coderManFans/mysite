@@ -105,3 +105,5 @@ From the characteristic described in 4.3, we can use correlation for more precis
 
 ## 5. Conclusion
 This article analyzes related factors contributing to software complexity throughout its lifecycle and attempts to quantify these dimensions. During this process, we also discovered some properties that reflect in the software's complexity. The next articles will delve deeper into the quantification of complexity and provide a related model for measurement.
+
+> Next in the series: [How to Measure Software System Complexity (Part 3)](/en/blog/software-complexity-measurement-3/)
